@@ -108,6 +108,17 @@
   .next-card b{position:absolute;top:.5rem;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--gold);color:var(--ink);font-family:var(--label);font-size:.7rem;letter-spacing:.16em;padding:.2rem .5rem;white-space:nowrap}
   @media (max-width:860px){.next-row{grid-template-columns:repeat(3,1fr)}}
 
+  /* ---------- limited editions ---------- */
+  .limited{background:#e3508a;padding:4.5rem 0;border-block:2px solid var(--ink);
+    background-image:repeating-linear-gradient(-45deg, rgba(255,255,255,.07) 0 14px, transparent 14px 28px)}
+  .limited .eyebrow{color:var(--ink)}
+  .limited h2{color:var(--paper);-webkit-text-stroke:1.5px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+  .limited-head{display:flex;justify-content:space-between;align-items:end;gap:1.5rem;flex-wrap:wrap;margin-bottom:2rem}
+  .limited-head p{max-width:380px;margin:0;color:var(--ink);font-weight:600}
+  .limited .products{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .product .tag.limited{left:auto;right:.7rem;background:#e3508a;color:#fff;font-weight:600}
+  .product.is-limited .info{background:#fbe3ec}
+
   /* ---------- covers wall ---------- */
   .wall{padding:4rem 0;background:var(--paper-2);border-block:2px solid var(--ink)}
   .wall .covers{display:flex;gap:1rem;overflow-x:auto;padding:1.5rem 0 1rem;scroll-snap-type:x mandatory}
@@ -282,6 +293,16 @@
     </div>
   </section>
 
+  <section class="limited" id="limited">
+    <div class="wrap">
+      <div class="limited-head">
+        <div><span class="eyebrow">Limited Editions</span><h2>Loud colours.<br>Tiny runs.</h2></div>
+        <p>Every tee in the main range comes in black, white or grey. These don't. Each is printed once in a colour we'll never use again. When they're gone, they're gone.</p>
+      </div>
+      <div class="products" id="limitedGrid"></div>
+    </div>
+  </section>
+
   <section class="shop" id="shop">
     <div class="wrap">
       <div class="shop-head">
@@ -292,6 +313,7 @@
         <div class="filters" id="filters" role="group" aria-label="Filter products">
           <button data-f="all" aria-pressed="true">All</button>
           <button data-f="new" aria-pressed="false">Goat Originals ✦</button>
+          <button data-f="limited" aria-pressed="false">Limited</button>
           <button data-f="mens" aria-pressed="false">Mens</button>
           <button data-f="ladies" aria-pressed="false">Ladies</button>
           <button data-f="back" aria-pressed="false">Back prints</button>
@@ -415,10 +437,14 @@
    ============================================================ */
 const COLORS = {
   black: { name:"Black", fill:"#1f1c1b", stroke:"#0d0b0b", ink:"light" },
-  bone:  { name:"Bone",  fill:"#efe6d2", stroke:"#bfb39a", ink:"dark" },
-  white: { name:"White", fill:"#fbfaf7", stroke:"#c9c4ba", ink:"dark" },
-  mustard:{ name:"Mustard", fill:"#c9a63c", stroke:"#8e7420", ink:"dark" }
+  white: { name:"White", fill:"#fbfaf7", stroke:"#c9c4ba", ink:"dark", blend:"multiply" },
+  grey:  { name:"Grey",  fill:"#a9a8a4", stroke:"#7d7c78", ink:"dark" },
+  /* limited-edition colours */
+  hotpink:   { name:"Hot Pink",     fill:"#e3508a", stroke:"#a8325f", ink:"dark" },
+  orange:    { name:"Blaze Orange", fill:"#ec7a2c", stroke:"#a9531a", ink:"dark" },
+  bubblegum: { name:"Bubblegum",    fill:"#f3a9c3", stroke:"#c47d96", ink:"dark" }
 };
+const CORE_COLORS = ["black", "white", "grey"];
 /* ============================================================
    LOVE LIFE ORIGINALS — our own pulp-style artwork, drawn in SVG.
    Each design is 300 wide x 480 tall (ar 1.6).
@@ -702,76 +728,76 @@ const DESIGNS = {
 
 
 const PRODUCTS = [
-  { id:"four-letter-word", title:"Sex Is A Four Letter Word", cover:"img/covers/sex-is-a-four-letter-word.png", ar:1.625, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49,
+  { id:"four-letter-word", title:"Sex Is A Four Letter Word", cover:"img/covers/sex-is-a-four-letter-word.png", ar:1.625, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"…and so is KILL. Red negligee, venetian blinds and a pistol behind her back. Pure noir." },
   /* --- NEW: Love Life Originals --- */
-  { id:"hoof-hearted", title:"Hoof Hearted?", art:"hoofHearted", ar:1.6, line:"mens", style:"tee", print:"back", colors:["bone","white","black"], price:49, isNew:true,
+  { id:"hoof-hearted", title:"Hoof Hearted?", art:"hoofHearted", ar:1.6, line:"mens", style:"tee", print:"back", colors:["white","black","grey"], price:49, isNew:true,
     blurb:"A whodunnit in the hayloft. Nobody owned up. Everybody knew." },
-  { id:"old-goat", title:"Old Goat", art:"oldGoat", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49, isNew:true,
+  { id:"old-goat", title:"Old Goat", art:"oldGoat", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"Vintage 1972, aged to perfection. Still climbing, still kicking, still getting lucky." },
-  { id:"get-your-goat", title:"Get Your Goat", art:"getYourGoat", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","bone","white"], price:49, isNew:true,
+  { id:"get-your-goat", title:"Get Your Goat", art:"getYourGoat", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"Wanted for stealing hearts (and one pair of headphones). Reward $1,972. He bites." },
-  { id:"greatest-hits", title:"Greatest Hits '72", art:"greatestHits", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49, isNew:true,
+  { id:"greatest-hits", title:"Greatest Hits '72", art:"greatestHits", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"The record sleeve. Six goat bangers, from Horny Little Devil to Butt Out (Extended Mix)." },
-  { id:"kidding-around", title:"Kidding Around", art:"kiddingAround", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["white","bone"], price:45, isNew:true,
+  { id:"kidding-around", title:"Kidding Around", art:"kiddingAround", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["bubblegum"], price:55, limited:100, isNew:true,
     blurb:"It started as kidding around. Nine months later, nobody was laughing." },
-  { id:"downward-goat", title:"Downward Goat", art:"downwardGoat", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["white","bone","black"], price:45, isNew:true,
+  { id:"downward-goat", title:"Downward Goat", art:"downwardGoat", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"She came for the stretch. She stayed for the goat. Namaste in bed." },
-  { id:"horny", title:"Horny", art:"horny", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","bone","white"], price:49, isNew:true,
+  { id:"horny", title:"Horny", art:"horny", ar:1.6, line:"mens", style:"tee", print:"back", colors:["hotpink"], price:59, limited:100, isNew:true,
     blurb:"A mountain romance. He had the horns, she had the nerve, and nobody saw it coming." },
-  { id:"butting-heads", title:"Butting Heads", art:"buttingHeads", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49, isNew:true,
+  { id:"butting-heads", title:"Butting Heads", art:"buttingHeads", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"Two rams. One ewe. Nobody backed down. The feud that shook the whole mountain." },
-  { id:"billy-goat-club", title:"The Billy Goat Club", art:"billyClub", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black"], price:52, isNew:true,
+  { id:"billy-goat-club", title:"The Billy Goat Club", art:"billyClub", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:52, isNew:true,
     blurb:"Members only. Horns compulsory, dignity optional. Neon sign energy, est. 1972." },
-  { id:"goat", title:"G.O.A.T.", art:"goat", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","mustard","bone"], price:49, isNew:true,
+  { id:"goat", title:"G.O.A.T.", art:"goat", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"Greatest of all time. In the gym, in the studio, in the bedroom. Just ask her." },
-  { id:"nanny-goat", title:"Nanny Goat Gone Bad", art:"nannyGoat", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["white","bone"], price:45, isNew:true,
+  { id:"nanny-goat", title:"Nanny Goat Gone Bad", art:"nannyGoat", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"She raised the kids. Now she's raising hell. Flames included." },
-  { id:"bleat-goes-on", title:"The Bleat Goes On", art:"bleatGoesOn", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["black","bone"], price:45, isNew:true,
+  { id:"bleat-goes-on", title:"The Bleat Goes On", art:"bleatGoesOn", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["black","white","grey"], price:45, isNew:true,
     blurb:"All night long. The neighbours complained. Twice." },
-  { id:"goat-loved", title:"The Goat Who Loved Too Much", art:"goatLoved", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49, isNew:true,
+  { id:"goat-loved", title:"The Goat Who Loved Too Much", art:"goatLoved", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"Our very own pulp hero. He climbed every mountain, and every bedroom wall." },
-  { id:"mountain-of-sin", title:"Mountain of Sin", art:"mountainOfSin", ar:1.6, line:"mens", style:"tee", print:"back", colors:["bone","white","black"], price:49, isNew:true,
+  { id:"mountain-of-sin", title:"Mountain of Sin", art:"mountainOfSin", ar:1.6, line:"mens", style:"tee", print:"back", colors:["white","black","grey"], price:49, isNew:true,
     blurb:"The air was thin up there, and so were their excuses. Goat on the summit, sun going down." },
-  { id:"born-wild", title:"Born Wild '72", art:"bornWild", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","mustard"], price:49, isNew:true,
+  { id:"born-wild", title:"Born Wild '72", art:"bornWild", ar:1.6, line:"mens", style:"tee", print:"back", colors:["orange"], price:59, limited:100, isNew:true,
     blurb:"Too old to care. Too young to stop. Big gold 72, goat with the headphones on." },
-  { id:"leave-it-better", title:"She Left It Better", art:"leaveItBetter", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["white","bone"], price:45, isNew:true,
+  { id:"leave-it-better", title:"She Left It Better", art:"leaveItBetter", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"She left it better than she found it. He never recovered. A lipstick kiss on a crop tee." },
-  { id:"side-b", title:"Side B", art:"sideB", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["bone","white","black"], price:45, isNew:true,
+  { id:"side-b", title:"Side B", art:"sideB", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"The night the needle dropped. A vinyl record with the goat on the label." },
-  { id:"floral-goat", title:"Created Now Floral", cover:"img/brand/logo-floral.jpg", ar:0.73, line:"ladies", style:"tee", print:"front", colors:["white","bone"], price:45, isNew:true,
+  { id:"floral-goat", title:"Created Now Floral", cover:"img/brand/logo-floral.jpg", ar:0.73, line:"ladies", style:"tee", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"The flower goat, front and centre. Live it to the fullest." },
 
-  { id:"sex-ray", title:"The Sex-Ray", cover:"img/covers/sex-ray.png", ar:1.667, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49,
+  { id:"sex-ray", title:"The Sex-Ray", cover:"img/covers/sex-ray.png", ar:1.667, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"Agent 0008 goes deep. Spear gun optional, confidence mandatory." },
-  { id:"nautipuss", title:"Nautipuss", cover:"img/covers/nautipuss.png", ar:1.605, line:"mens", style:"tee", print:"back", colors:["black","white"], price:49,
+  { id:"nautipuss", title:"Nautipuss", cover:"img/covers/nautipuss.png", ar:1.605, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"Battles the temptress of the deep. Mostly loses. Doesn't mind." },
-  { id:"platypussy", title:"Platypussy", cover:"img/covers/platypussy.jpg", ar:1.653, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49,
+  { id:"platypussy", title:"Platypussy", cover:"img/covers/platypussy.jpg", ar:1.653, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"The intrepid 0008 operates down under. Crocodile not included." },
-  { id:"charmer", title:"The Charmer", cover:"img/covers/charmer.jpg", ar:1.665, line:"mens", style:"tee", print:"back", colors:["white","bone","black"], price:49,
+  { id:"charmer", title:"The Charmer", cover:"img/covers/charmer.jpg", ar:1.665, line:"mens", style:"tee", print:"back", colors:["white","black","grey"], price:49,
     blurb:"Hero. Hypocrite. Maniac. Surfboard. Whatever else he was, he looked great in a tee." },
-  { id:"merciless-mermaids", title:"The Merciless Mermaids", cover:"img/covers/merciless-mermaids.jpg", ar:1.667, line:"mens", style:"tee", print:"back", colors:["bone","black"], price:49,
+  { id:"merciless-mermaids", title:"The Merciless Mermaids", cover:"img/covers/merciless-mermaids.jpg", ar:1.667, line:"mens", style:"tee", print:"back", colors:["white","black","grey"], price:49,
     blurb:"A voluptuous peril with eight arms and zero mercy." },
-  { id:"penal-colony", title:"Penal Colony", cover:"img/covers/penal-colony.jpg", ar:1.552, line:"mens", style:"tee", print:"back", colors:["black","bone"], price:49,
+  { id:"penal-colony", title:"Penal Colony", cover:"img/covers/penal-colony.jpg", ar:1.552, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"\"A lusty novel.\" Chains, corsets and a very bad attitude." },
-  { id:"swingers-on-board", title:"Swingers On Board", cover:"img/covers/swingers-on-board.jpg", ar:1.567, line:"mens", style:"tee", print:"back", colors:["black","white"], price:52,
+  { id:"swingers-on-board", title:"Swingers On Board", cover:"img/covers/swingers-on-board.jpg", ar:1.567, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:52,
     blurb:"The houseboat became a swap ship. Wear it to your next barbecue and watch the uncles squirm." },
-  { id:"lump-in-my-pants", title:"The Lump In My Pants", cover:"img/covers/lump-in-my-pants.jpg", ar:1.524, line:"mens", style:"tee", print:"back", colors:["black","bone","mustard"], price:49,
+  { id:"lump-in-my-pants", title:"The Lump In My Pants", cover:"img/covers/lump-in-my-pants.jpg", ar:1.524, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"Too lovely to forget, too dangerous to love. Means exactly what it says." },
-  { id:"daddys-boy", title:"Daddy's Boy", cover:"img/covers/daddys-boy.jpg", ar:1.645, line:"mens", style:"tee", print:"back", colors:["white","bone"], price:49,
+  { id:"daddys-boy", title:"Daddy's Boy", cover:"img/covers/daddys-boy.jpg", ar:1.645, line:"mens", style:"tee", print:"back", colors:["white","black","grey"], price:49,
     blurb:"Sun, sand and speedos. A beach read in the truest sense." },
 
-  { id:"too-high", title:"The Too-High Butt Crack", cover:"img/covers/too-high.jpg", ar:1.246, line:"ladies", style:"tank", print:"front", colors:["white","bone"], price:45,
+  { id:"too-high", title:"The Too-High Butt Crack", cover:"img/covers/too-high.jpg", ar:1.246, line:"ladies", style:"tank", print:"front", colors:["white","black","grey"], price:45,
     blurb:"He wanted to love her. He wanted to save her. But… well, you know." },
-  { id:"labor-of-love", title:"A Labor of Love", cover:"img/covers/labor-of-love.jpg", ar:1.726, line:"ladies", style:"crop", print:"front", colors:["bone","white","black"], price:45,
+  { id:"labor-of-love", title:"A Labor of Love", cover:"img/covers/labor-of-love.jpg", ar:1.726, line:"ladies", style:"crop", print:"front", colors:["white","black","grey"], price:45,
     blurb:"Even as the statue took shape, so did a relationship she never dreamed possible." },
-  { id:"nympho-librarian", title:"Nympho Librarian", cover:"img/covers/nympho-librarian.jpg", ar:1.623, line:"ladies", style:"tank", print:"front", colors:["black","white"], price:45,
+  { id:"nympho-librarian", title:"Nympho Librarian", cover:"img/covers/nympho-librarian.jpg", ar:1.623, line:"ladies", style:"tank", print:"front", colors:["black","white","grey"], price:45,
     blurb:"The prim miss took off her mask of respectability. Shhh." },
-  { id:"marijuana-girl", title:"Marijuana Girl", cover:"img/covers/marijuana-girl.jpg", ar:1.723, line:"ladies", style:"tee", print:"back", colors:["black","bone"], price:49,
+  { id:"marijuana-girl", title:"Marijuana Girl", cover:"img/covers/marijuana-girl.jpg", ar:1.723, line:"ladies", style:"tee", print:"back", colors:["black","white","grey"], price:49,
     blurb:"She traded it all for kicks. A relaxed fit tee with the full cover on the back." },
-  { id:"rapture-with-love", title:"From Rapture With Love", cover:"img/covers/rapture-with-love.jpg", ar:1.699, line:"ladies", style:"crop", print:"front", colors:["white","bone"], price:45,
+  { id:"rapture-with-love", title:"From Rapture With Love", cover:"img/covers/rapture-with-love.jpg", ar:1.699, line:"ladies", style:"crop", print:"front", colors:["white","black","grey"], price:45,
     blurb:"Pure 1960s psychedelia. Swirls, sequins and secret agents." },
-  { id:"mermaids-tank", title:"Merciless Mermaids Tank", cover:"img/covers/merciless-mermaids.jpg", ar:1.667, line:"ladies", style:"tank", print:"front", colors:["white","bone"], price:45,
+  { id:"mermaids-tank", title:"Merciless Mermaids Tank", cover:"img/covers/merciless-mermaids.jpg", ar:1.667, line:"ladies", style:"tank", print:"front", colors:["white","black","grey"], price:45,
     blurb:"Red hair, sharp tail, tentacles everywhere. Summer sorted." }
 ];
 /* ============================================================
@@ -779,13 +805,15 @@ const PRODUCTS = [
    Anything not listed stays in the vault (kept, but hidden from the site).
    ============================================================ */
 const LAUNCH = [
-  // mens: 4 vintage covers + 4 goat originals
-  "lump-in-my-pants", "four-letter-word", "sex-ray", "nautipuss", "goat-loved", "horny", "goat", "hoof-hearted",
+  // mens: 4 vintage covers + 3 goat originals
+  "lump-in-my-pants", "four-letter-word", "sex-ray", "nautipuss", "goat-loved", "goat", "hoof-hearted",
   // ladies: 2 vintage covers + 3 goat originals
   "too-high", "marijuana-girl", "leave-it-better", "nanny-goat", "downward-goat"
 ];
-const NEXT_DROP = ["butting-heads", "billy-goat-club", "old-goat", "kidding-around", "nympho-librarian", "charmer"];
-const onSale = LAUNCH.map(id => PRODUCTS.find(p => p.id === id));
+// Limited editions: small runs in colours outside black/white/grey. Set each run size with "limited:" on the product.
+const LIMITED = ["horny", "born-wild", "kidding-around"];
+const NEXT_DROP = ["butting-heads", "billy-goat-club", "old-goat", "side-b", "nympho-librarian", "charmer"];
+const onSale = [...LAUNCH, ...LIMITED].map(id => PRODUCTS.find(p => p.id === id));
 
 const SIZES = { mens:["S","M","L","XL","2XL","3XL"], ladies:["XS","S","M","L","XL"] };
 const STYLE_NAME = { tee:"Tee", tank:"Tank", crop:"Crop tee" };
@@ -863,9 +891,9 @@ function garmentSVG(p, view, colorKey){
     ${front ? `<path d="${s.inside}" fill="${inside}"/><path d="${s.inside}" fill="url(#insideShade)"/>` : ""}
     <g clip-path="url(#clip-${p.style})">
       <rect width="400" height="450" filter="url(#grain)" opacity="${dark ? .10 : .07}"/>
-      <g filter="url(#ink)" style="mix-blend-mode:${dark ? "normal" : "multiply"}" opacity="${dark ? .93 : .97}">${art}</g>
-      <path d="${s.folds}" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" opacity="${dark ? .35 : .10}" filter="url(#soft)"/>
-      <path d="${s.lights}" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" opacity="${dark ? .05 : .35}" filter="url(#soft)"/>
+      <g filter="url(#ink)" style="mix-blend-mode:${c.blend || "normal"}" opacity="${dark ? .93 : .97}">${art}</g>
+      <path d="${s.folds}" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" opacity="${dark ? .35 : c.blend ? .10 : .18}" filter="url(#soft)"/>
+      <path d="${s.lights}" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" opacity="${dark ? .05 : c.blend ? .35 : .13}" filter="url(#soft)"/>
       <path d="${s.body}" fill="url(#shade)"/><path d="${s.body}" fill="url(#shadeV)"/>
     </g>
     ${s.seams ? `<path d="${s.seams}" fill="none" stroke="${thread}" stroke-width="1.4" opacity=".7"/>` : ""}
@@ -888,7 +916,7 @@ const money = n => CURRENCY + n.toFixed(0);
   const ex = id => PRODUCTS.find(p => p.id === id);
   const cards = [
     { a:[ex("sex-ray"),"front","black"], b:[ex("sex-ray"),"back","black"], h:"Mens", t:"The goat sits small on the left chest. The full cover goes big across the back." },
-    { a:[ex("too-high"),"front","white"], b:[ex("nanny-goat"),"front","bone"], h:"Ladies front", t:"Tanks and crops with the cover front and centre, plus a tiny goat at the back of the neck." },
+    { a:[ex("too-high"),"front","white"], b:[ex("nanny-goat"),"front","grey"], h:"Ladies front", t:"Tanks and crops with the cover front and centre, plus a tiny goat at the back of the neck." },
     { a:[ex("marijuana-girl"),"front","black"], b:[ex("marijuana-girl"),"back","black"], h:"Ladies back", t:"Or go relaxed: the classic layout with the goat up front and the story on your back." }
   ];
   $("#howGrid").innerHTML = cards.map(c => `<div class="card"><div class="mini">${garmentSVG(...c.a)}${garmentSVG(...c.b)}</div><h3>${c.h}</h3><p>${c.t}</p></div>`).join("");
@@ -896,29 +924,38 @@ const money = n => CURRENCY + n.toFixed(0);
 
 /* ---------- product grid ---------- */
 let filter = "all";
-function renderProducts(){
-  const list = onSale.filter(p => filter === "all" || p.line === filter || p.print === filter || (filter === "new" && p.isNew));
-  $("#products").innerHTML = list.map(p => {
-    const col = p.colors[0];
-    const hero = p.print === "back" ? ["back","front"] : ["front","back"];
-    return `<article class="product" data-id="${p.id}" tabindex="0" aria-label="${p.title}">
+function cardHTML(p){
+  const col = p.colors[0];
+  const hero = p.print === "back" ? ["back","front"] : ["front","back"];
+  const badge = p.limited ? `<span class="tag limited">Limited · ${p.limited} only</span>` : p.isNew ? `<span class="tag new">Original</span>` : "";
+  return `<article class="product${p.limited ? " is-limited" : ""}" data-id="${p.id}" tabindex="0" aria-label="${p.title}">
       <div class="stage">
         <span class="tag ${p.line}">${p.line === "mens" ? "Mens" : "Ladies"} · ${STYLE_NAME[p.style]}</span>
         <div class="v-front">${garmentSVG(p, hero[0], col)}</div>
         <div class="v-back">${garmentSVG(p, hero[1], col)}</div>
-        ${p.isNew ? `<span class="tag new">Original</span>` : ""}
+        ${badge}
         <span class="flip">Hover to flip ↻</span>
       </div>
       <div class="info">
         <h3>${p.title}</h3>
-        <span class="meta">${p.print === "back" ? "Back print · chest logo" : "Front print"}</span>
+        <span class="meta">${p.limited ? `${COLORS[col].name} · limited run of ${p.limited}` : p.print === "back" ? "Back print · chest logo" : "Front print"}</span>
         <div class="row"><span class="price">${money(p.price)}</span>
           <span class="swatches">${p.colors.map(k => `<span class="swatch" title="${COLORS[k].name}" style="background:${COLORS[k].fill}"></span>`).join("")}</span></div>
       </div>
     </article>`;
-  }).join("");
+}
+function stackLayers(){
   // the grid's two layers are stacked absolutely; make the wrappers fill the stage
   document.querySelectorAll(".product .stage > div").forEach(d => { d.style.position = "absolute"; d.style.inset = "0"; d.style.transition = "opacity .35s"; });
+}
+function renderProducts(){
+  const list = onSale.filter(p => filter === "all" || p.line === filter || p.print === filter || (filter === "new" && p.isNew) || (filter === "limited" && p.limited));
+  $("#products").innerHTML = list.map(cardHTML).join("");
+  stackLayers();
+}
+function renderLimited(){
+  $("#limitedGrid").innerHTML = LIMITED.map(id => cardHTML(PRODUCTS.find(p => p.id === id))).join("");
+  stackLayers();
 }
 document.head.insertAdjacentHTML("beforeend", `<style>.product .stage>div>svg{position:absolute;inset:6% 6% 2%;width:88%;height:92%}.product:hover .stage .v-front,.product:focus .stage .v-front{opacity:0}.product:hover .stage .v-back,.product:focus .stage .v-back{opacity:1}</style>`);
 $("#filters").addEventListener("click", e => {
@@ -933,6 +970,8 @@ document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click"
 $("#products").addEventListener("click", e => { const c = e.target.closest(".product"); if (c) openProduct(c.dataset.id); });
 $("#products").addEventListener("keydown", e => { if (e.key === "Enter") { const c = e.target.closest(".product"); if (c) openProduct(c.dataset.id); } });
 renderProducts();
+renderLimited();
+$("#limitedGrid").addEventListener("click", e => { const c = e.target.closest(".product"); if (c) openProduct(c.dataset.id); });
 
 /* ---------- next drop teaser ---------- */
 $("#nextRow").innerHTML = NEXT_DROP.map(id => PRODUCTS.find(p => p.id === id)).map(p =>
@@ -953,9 +992,10 @@ function openProduct(id){
   $("#mTitle").textContent = cur.title;
   $("#mPrice").textContent = money(cur.price);
   $("#mBlurb").textContent = cur.blurb;
-  $("#mPlacement").innerHTML = cur.print === "back"
+  $("#mPlacement").innerHTML = (cur.print === "back"
     ? "<strong>Print layout:</strong> small Love Life goat on the left chest, full cover printed on the back."
-    : "<strong>Print layout:</strong> full cover printed on the front, small goat at the back of the neck.";
+    : "<strong>Print layout:</strong> full cover printed on the front, small goat at the back of the neck.")
+    + (cur.limited ? `<br><strong>Limited edition:</strong> only ${cur.limited} made in ${COLORS[cur.colors[0]].name}. Never reprinted in this colour.` : "");
   $("#mSizes").innerHTML = SIZES[cur.line].map(s => `<button data-s="${s}" aria-pressed="false">${s}</button>`).join("");
   renderModal();
   $("#scrim").classList.add("open"); document.body.style.overflow = "hidden";
@@ -986,7 +1026,7 @@ $("#mAdd").onclick = () => {
 };
 
 /* ---------- cart (saved in this browser) ---------- */
-let cart = JSON.parse(localStorage.getItem("lovelife-cart") || "[]");
+let cart = JSON.parse(localStorage.getItem("lovelife-cart") || "[]").filter(l => COLORS[l.color] && PRODUCTS.some(p => p.id === l.id));
 const saveCart = () => { localStorage.setItem("lovelife-cart", JSON.stringify(cart)); renderCart(); };
 function addToCart(id, color, size){
   const line = cart.find(l => l.id === id && l.color === color && l.size === size);
