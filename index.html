@@ -297,7 +297,7 @@
     <div class="wrap">
       <div class="limited-head">
         <div><span class="eyebrow">Limited Editions</span><h2>Loud colours.<br>Tiny runs.</h2></div>
-        <p>Every tee in the main range comes in black, white or grey. These don't. Each is printed once in a colour we'll never use again. When they're gone, they're gone.</p>
+        <p>Every tee in the main range comes in black, white or grey. These don't. Just 50 of each design, in mens and ladies fits, printed once in a colour we'll never use again. When they're gone, they're gone.</p>
       </div>
       <div class="products" id="limitedGrid"></div>
     </div>
@@ -411,6 +411,7 @@
       <div class="price" id="mPrice"></div>
       <p class="blurb" id="mBlurb"></p>
       <div class="placement" id="mPlacement"></div>
+      <div class="opt" id="mFitOpt"><span class="label">Fit</span><div class="chips" id="mFits"></div></div>
       <div class="opt"><span class="label">Colour: <strong id="mColName"></strong></span><div class="chips" id="mColors"></div></div>
       <div class="opt"><span class="label">Size</span><div class="chips" id="mSizes"></div></div>
       <button class="btn red add" id="mAdd">Add to cart</button>
@@ -739,11 +740,11 @@ const PRODUCTS = [
     blurb:"Wanted for stealing hearts (and one pair of headphones). Reward $1,972. He bites." },
   { id:"greatest-hits", title:"Greatest Hits '72", art:"greatestHits", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"The record sleeve. Six goat bangers, from Horny Little Devil to Butt Out (Extended Mix)." },
-  { id:"kidding-around", title:"Kidding Around", art:"kiddingAround", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["bubblegum"], price:55, limited:100, isNew:true,
+  { id:"kidding-around", title:"Kidding Around", art:"kiddingAround", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["bubblegum"], price:55, limited:50, fits:{mens:"tee", ladies:"crop"}, isNew:true,
     blurb:"It started as kidding around. Nine months later, nobody was laughing." },
   { id:"downward-goat", title:"Downward Goat", art:"downwardGoat", ar:1.6, line:"ladies", style:"tank", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"She came for the stretch. She stayed for the goat. Namaste in bed." },
-  { id:"horny", title:"Horny", art:"horny", ar:1.6, line:"mens", style:"tee", print:"back", colors:["hotpink"], price:59, limited:100, isNew:true,
+  { id:"horny", title:"Horny", art:"horny", ar:1.6, line:"mens", style:"tee", print:"back", colors:["hotpink"], price:59, limited:50, fits:{mens:"tee", ladies:"crop"}, isNew:true,
     blurb:"A mountain romance. He had the horns, she had the nerve, and nobody saw it coming." },
   { id:"butting-heads", title:"Butting Heads", art:"buttingHeads", ar:1.6, line:"mens", style:"tee", print:"back", colors:["black","white","grey"], price:49, isNew:true,
     blurb:"Two rams. One ewe. Nobody backed down. The feud that shook the whole mountain." },
@@ -759,7 +760,7 @@ const PRODUCTS = [
     blurb:"Our very own pulp hero. He climbed every mountain, and every bedroom wall." },
   { id:"mountain-of-sin", title:"Mountain of Sin", art:"mountainOfSin", ar:1.6, line:"mens", style:"tee", print:"back", colors:["white","black","grey"], price:49, isNew:true,
     blurb:"The air was thin up there, and so were their excuses. Goat on the summit, sun going down." },
-  { id:"born-wild", title:"Born Wild '72", art:"bornWild", ar:1.6, line:"mens", style:"tee", print:"back", colors:["orange"], price:59, limited:100, isNew:true,
+  { id:"born-wild", title:"Born Wild '72", art:"bornWild", ar:1.6, line:"mens", style:"tee", print:"back", colors:["orange"], price:59, limited:50, fits:{mens:"tee", ladies:"crop"}, isNew:true,
     blurb:"Too old to care. Too young to stop. Big gold 72, goat with the headphones on." },
   { id:"leave-it-better", title:"She Left It Better", art:"leaveItBetter", ar:1.6, line:"ladies", style:"crop", print:"front", colors:["white","black","grey"], price:45, isNew:true,
     blurb:"She left it better than she found it. He never recovered. A lipstick kiss on a crop tee." },
@@ -924,13 +925,17 @@ const money = n => CURRENCY + n.toFixed(0);
 
 /* ---------- product grid ---------- */
 let filter = "all";
+/* a limited edition comes in both fits; this gives the product as one fit (mens tee or ladies crop) */
+const asFit = (p, fit) => p.fits && fit ? { ...p, line:fit, style:p.fits[fit] } : p;
+const fitLabel = p => p.fits ? "Mens & Ladies" : `${p.line === "mens" ? "Mens" : "Ladies"} · ${STYLE_NAME[p.style]}`;
+
 function cardHTML(p){
   const col = p.colors[0];
   const hero = p.print === "back" ? ["back","front"] : ["front","back"];
   const badge = p.limited ? `<span class="tag limited">Limited · ${p.limited} only</span>` : p.isNew ? `<span class="tag new">Original</span>` : "";
   return `<article class="product${p.limited ? " is-limited" : ""}" data-id="${p.id}" tabindex="0" aria-label="${p.title}">
       <div class="stage">
-        <span class="tag ${p.line}">${p.line === "mens" ? "Mens" : "Ladies"} · ${STYLE_NAME[p.style]}</span>
+        <span class="tag ${p.line}">${fitLabel(p)}</span>
         <div class="v-front">${garmentSVG(p, hero[0], col)}</div>
         <div class="v-back">${garmentSVG(p, hero[1], col)}</div>
         ${badge}
@@ -938,7 +943,7 @@ function cardHTML(p){
       </div>
       <div class="info">
         <h3>${p.title}</h3>
-        <span class="meta">${p.limited ? `${COLORS[col].name} · limited run of ${p.limited}` : p.print === "back" ? "Back print · chest logo" : "Front print"}</span>
+        <span class="meta">${p.limited ? `${COLORS[col].name} · ${p.limited} made · mens & ladies` : p.print === "back" ? "Back print · chest logo" : "Front print"}</span>
         <div class="row"><span class="price">${money(p.price)}</span>
           <span class="swatches">${p.colors.map(k => `<span class="swatch" title="${COLORS[k].name}" style="background:${COLORS[k].fill}"></span>`).join("")}</span></div>
       </div>
@@ -949,7 +954,7 @@ function stackLayers(){
   document.querySelectorAll(".product .stage > div").forEach(d => { d.style.position = "absolute"; d.style.inset = "0"; d.style.transition = "opacity .35s"; });
 }
 function renderProducts(){
-  const list = onSale.filter(p => filter === "all" || p.line === filter || p.print === filter || (filter === "new" && p.isNew) || (filter === "limited" && p.limited));
+  const list = onSale.filter(p => filter === "all" || p.line === filter || (p.fits && p.fits[filter]) || p.print === filter || (filter === "new" && p.isNew) || (filter === "limited" && p.limited));
   $("#products").innerHTML = list.map(cardHTML).join("");
   stackLayers();
 }
@@ -983,35 +988,43 @@ $("#coverWall").innerHTML = [...new Map(onSale.filter(p => p.ar > 1).map(p => [p
 $("#coverWall").addEventListener("click", e => { const i = e.target.closest("[data-id]"); if (i) openProduct(i.dataset.id); });
 
 /* ---------- product modal ---------- */
-let cur = null, curView = "front", curColor = null, curSize = null;
+let cur = null, curView = "front", curColor = null, curSize = null, curFit = null;
+const curP = () => asFit(cur, curFit);
 function openProduct(id){
   cur = PRODUCTS.find(p => p.id === id);
-  curColor = cur.colors[0]; curSize = null;
+  curColor = cur.colors[0]; curSize = null; curFit = cur.fits ? cur.line : null;
   curView = cur.print === "back" ? "back" : "front";
-  $("#mKicker").textContent = `${cur.line === "mens" ? "Mens" : "Ladies"} · ${STYLE_NAME[cur.style]}`;
   $("#mTitle").textContent = cur.title;
   $("#mPrice").textContent = money(cur.price);
   $("#mBlurb").textContent = cur.blurb;
   $("#mPlacement").innerHTML = (cur.print === "back"
     ? "<strong>Print layout:</strong> small Love Life goat on the left chest, full cover printed on the back."
     : "<strong>Print layout:</strong> full cover printed on the front, small goat at the back of the neck.")
-    + (cur.limited ? `<br><strong>Limited edition:</strong> only ${cur.limited} made in ${COLORS[cur.colors[0]].name}. Never reprinted in this colour.` : "");
-  $("#mSizes").innerHTML = SIZES[cur.line].map(s => `<button data-s="${s}" aria-pressed="false">${s}</button>`).join("");
+    + (cur.limited ? `<br><strong>Limited edition:</strong> only ${cur.limited} made in ${COLORS[cur.colors[0]].name}, across mens and ladies fits. Never reprinted in this colour.` : "");
   renderModal();
   $("#scrim").classList.add("open"); document.body.style.overflow = "hidden";
   $("#mClose").focus();
 }
 function renderModal(){
+  const v = curP();
+  $("#mKicker").textContent = `${v.line === "mens" ? "Mens" : "Ladies"} · ${STYLE_NAME[v.style]}`;
+  $("#mFitOpt").hidden = !cur.fits;
+  if (cur.fits) $("#mFits").innerHTML = Object.entries(cur.fits).map(([f, st]) => `<button data-f="${f}" aria-pressed="${f===curFit}">${f === "mens" ? "Mens" : "Ladies"} ${STYLE_NAME[st].toLowerCase()}</button>`).join("");
+  $("#mSizes").innerHTML = SIZES[v.line].map(s => `<button data-s="${s}" aria-pressed="${s===curSize}">${s}</button>`).join("");
   $("#mMain").innerHTML = curView === "cover"
     ? coverHTML(cur, "100%", "auto", `style="max-height:60vh;max-width:340px;display:block;margin:0 auto;box-shadow:var(--shadow)"`)
-    : garmentSVG(cur, curView, curColor);
+    : garmentSVG(v, curView, curColor);
   const views = [["front","Front"],["back","Back"],["cover","Original"]];
-  $("#mViews").innerHTML = views.map(([v,l]) => `<button data-v="${v}" aria-pressed="${v===curView}">${v==="cover" ? coverHTML(cur, "100%", 64) : garmentSVG(cur, v, curColor)}<small>${l}</small></button>`).join("");
+  $("#mViews").innerHTML = views.map(([v,l]) => `<button data-v="${v}" aria-pressed="${v===curView}">${v==="cover" ? coverHTML(cur, "100%", 64) : garmentSVG(curP(), v, curColor)}<small>${l}</small></button>`).join("");
   $("#mColors").innerHTML = cur.colors.map(k => `<button class="col" data-c="${k}" aria-pressed="${k===curColor}"><i style="background:${COLORS[k].fill}"></i>${COLORS[k].name}</button>`).join("");
   $("#mColName").textContent = COLORS[curColor].name;
 }
 $("#mViews").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ curView = b.dataset.v; renderModal(); } });
 $("#mColors").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ curColor = b.dataset.c; if (curView === "cover") curView = cur.print === "back" ? "back" : "front"; renderModal(); } });
+$("#mFits").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  curFit = b.dataset.f; if (!SIZES[curFit].includes(curSize)) curSize = null; renderModal();
+});
 $("#mSizes").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   curSize = b.dataset.s;
@@ -1022,15 +1035,15 @@ $("#mClose").onclick = closeModal;
 $("#scrim").addEventListener("click", e => { if (e.target.id === "scrim") closeModal(); });
 $("#mAdd").onclick = () => {
   if (!curSize){ toast("Pick a size first"); $("#mSizes").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:250}); return; }
-  addToCart(cur.id, curColor, curSize); closeModal(); openCart();
+  addToCart(cur.id, curColor, curSize, curFit); closeModal(); openCart();
 };
 
 /* ---------- cart (saved in this browser) ---------- */
 let cart = JSON.parse(localStorage.getItem("lovelife-cart") || "[]").filter(l => COLORS[l.color] && PRODUCTS.some(p => p.id === l.id));
 const saveCart = () => { localStorage.setItem("lovelife-cart", JSON.stringify(cart)); renderCart(); };
-function addToCart(id, color, size){
-  const line = cart.find(l => l.id === id && l.color === color && l.size === size);
-  line ? line.qty++ : cart.push({ id, color, size, qty:1 });
+function addToCart(id, color, size, fit = null){
+  const line = cart.find(l => l.id === id && l.color === color && l.size === size && (l.fit || null) === fit);
+  line ? line.qty++ : cart.push({ id, color, size, fit, qty:1 });
   saveCart(); toast("Added to cart");
 }
 function renderCart(){
@@ -1040,7 +1053,7 @@ function renderCart(){
   $("#cartItems").innerHTML = cart.length ? cart.map((l,i) => {
     const p = PRODUCTS.find(x => x.id === l.id); total += p.price * l.qty;
     return `<div class="item">${coverHTML(p, 64, 90, `style="width:64px;height:90px;object-fit:cover;border-radius:2px"`)}
-      <div><h4>${p.title}</h4><small>${STYLE_NAME[p.style]} · ${COLORS[l.color].name} · ${l.size}</small>
+      <div><h4>${p.title}</h4><small>${l.fit ? (l.fit === "mens" ? "Mens " : "Ladies ") + STYLE_NAME[asFit(p, l.fit).style].toLowerCase() : STYLE_NAME[p.style]} · ${COLORS[l.color].name} · ${l.size}</small>
         <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button><span>${l.qty}</span><button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>
       <span class="price">${money(p.price * l.qty)}</span></div>`;
   }).join("") : `<p class="empty">Your cart is empty.<br>Go on, be a little naughty.</p>`;
